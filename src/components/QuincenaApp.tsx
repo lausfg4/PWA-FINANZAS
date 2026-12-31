@@ -748,9 +748,20 @@ export function QuincenaApp() {
               </GlassSurface>
             </div>
 
-            {/* FinBot divider & reaction */}
+            {/* FinBot divider & interactive moving track */}
             <div className="mt-5 border-t border-white/10 pt-4">
-              <FinBot activity={botActivity} botName={state.settings.botName} />
+              <FinBot
+                activity={botActivity}
+                botName={state.settings.botName}
+                stats={{
+                  available: summary.available,
+                  safetyCushion: state.settings.safetyCushion,
+                  safeToSave: summary.safeToSave,
+                  daysLeft: currentQ.daysLeft,
+                  fixedPerQuincena: summary.fixedPerQuincenaTotal,
+                  primaryGoalName: state.goals[0]?.name,
+                }}
+              />
             </div>
           </section>
 

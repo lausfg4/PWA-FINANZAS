@@ -1,5 +1,5 @@
-const CACHE_NAME = "gringotts-v2";
-const CORE_ASSETS = ["/", "/manifest.json", "/icons/icon-192.svg", "/icons/icon-512.svg"];
+const CACHE_NAME = "gringotts-v3";
+const CORE_ASSETS = ["/", "/manifest.json", "/icons/icon-192.svg", "/icons/icon-512.svg", "/images/finbot.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

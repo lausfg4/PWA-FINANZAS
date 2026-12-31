@@ -404,7 +404,7 @@ export function QuincenaApp() {
 
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("fixed_expenses").update({ reserved: nextReserved }).eq("id", fixed.id);
+      await supabase?.from("fixed_expenses").update({ reserved: nextReserved }).eq("id", fixed.id).eq("user_id", userId);
       await supabase?.from("transactions").insert({
         id: tx.id,
         user_id: userId,
@@ -442,7 +442,8 @@ export function QuincenaApp() {
       await supabase
         ?.from("fixed_expenses")
         .update({ is_paid_this_month: nextPaid, reserved: nextReserved })
-        .eq("id", fixed.id);
+        .eq("id", fixed.id)
+        .eq("user_id", userId);
     }
   };
 
@@ -491,7 +492,7 @@ export function QuincenaApp() {
     }));
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("fixed_expenses").delete().eq("id", id);
+      await supabase?.from("fixed_expenses").delete().eq("id", id).eq("user_id", userId);
     }
   };
 
@@ -529,7 +530,7 @@ export function QuincenaApp() {
 
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("goals").update({ saved_amount: nextSaved }).eq("id", goal.id);
+      await supabase?.from("goals").update({ saved_amount: nextSaved }).eq("id", goal.id).eq("user_id", userId);
       await supabase?.from("transactions").insert({
         id: tx.id,
         user_id: userId,
@@ -579,7 +580,7 @@ export function QuincenaApp() {
     setState((prev) => ({ ...prev, goals: prev.goals.filter((g) => g.id !== id) }));
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("goals").delete().eq("id", id);
+      await supabase?.from("goals").delete().eq("id", id).eq("user_id", userId);
     }
   };
 

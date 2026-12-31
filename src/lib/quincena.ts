@@ -130,7 +130,15 @@ export function exportTransactionsToCSV(
   };
 
   const escape = (val: string | number) => {
-    const str = String(val ?? "");
+    let str = String(val ?? "");
+    // Protege contra inyección de fórmulas al abrir el CSV en Excel / Sheets
+    if (
+      typeof val === "string" &&
+      /^[=+\-@\t\r]/.test(str) &&
+      !/^-\d+(\.\d+)?$/.test(str)
+    ) {
+      str = `'${str}`;
+    }
     if (str.includes(",") || str.includes('"') || str.includes("\n")) {
       return `"${str.replace(/"/g, '""')}"`;
     }

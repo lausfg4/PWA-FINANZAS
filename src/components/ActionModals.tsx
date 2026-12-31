@@ -91,6 +91,7 @@ export function AddExpenseModal({ onClose, onSubmit }: AddExpenseModalProps) {
               type="number"
               step="0.01"
               min="0.01"
+              max="99999999.99"
               required
               autoFocus
               value={amount}
@@ -133,6 +134,7 @@ export function AddExpenseModal({ onClose, onSubmit }: AddExpenseModalProps) {
             </label>
             <input
               type="text"
+              maxLength={160}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ej: Uber de emergencia"
@@ -219,6 +221,7 @@ export function AddIncomeModal({
               type="number"
               step="0.01"
               min="0.01"
+              max="99999999.99"
               required
               autoFocus
               value={amount}
@@ -235,6 +238,7 @@ export function AddIncomeModal({
             </label>
             <input
               type="text"
+              maxLength={160}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-2xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-400"

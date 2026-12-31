@@ -70,7 +70,7 @@ alter table public.transactions enable row level security;
 
 create policy "settings_select_own" on public.user_settings for select using (auth.uid() = user_id);
 create policy "settings_upsert_own" on public.user_settings for insert with check (auth.uid() = user_id);
-create policy "settings_update_own" on public.user_settings for update using (auth.uid() = user_id);
+create policy "settings_update_own" on public.user_settings for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 create policy "fixed_all_own" on public.fixed_expenses for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "goals_all_own" on public.goals for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

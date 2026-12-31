@@ -184,6 +184,48 @@ body {
   }
 }
 
+@keyframes bot-wand-wave {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes bot-wand-cast {
+  0% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-28deg);
+  }
+  58% {
+    transform: rotate(22deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes bot-scarf-sway {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes bot-holo-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+}
+
 @keyframes bot-bounce {
   0%, 100% {
     transform: translateY(0px) scale(1);
@@ -291,6 +333,30 @@ body {
   animation: bot-twinkle 2.1s ease-in-out infinite;
 }
 
+.animate-bot-wand {
+  transform-box: fill-box;
+  transform-origin: 85% 90%;
+  animation: bot-wand-wave 2.8s ease-in-out infinite;
+}
+
+.animate-bot-wand-cast {
+  transform-box: fill-box;
+  transform-origin: 85% 90%;
+  animation: bot-wand-cast 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.animate-bot-scarf {
+  transform-box: fill-box;
+  transform-origin: 80% 0%;
+  animation: bot-scarf-sway 3.1s ease-in-out infinite;
+}
+
+.animate-bot-holo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bot-holo-bob 2.6s ease-in-out infinite;
+}
+
 .animate-bot-bounce {
   animation: bot-bounce 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2;
 }
@@ -337,6 +403,10 @@ body {
   .animate-bot-orbit-slow,
   .animate-bot-ring,
   .animate-bot-twinkle,
+  .animate-bot-wand,
+  .animate-bot-wand-cast,
+  .animate-bot-scarf,
+  .animate-bot-holo,
   .animate-bot-bounce,
   .animate-bot-wiggle,
   .animate-bot-coin,

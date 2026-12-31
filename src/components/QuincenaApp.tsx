@@ -666,8 +666,8 @@ export function QuincenaApp() {
   if (!hydrated) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
-        <div className="liquid-glass rounded-3xl px-6 py-4 text-sm text-slate-200">
-          Cargando QuincenaFlow…
+        <div className="liquid-glass rounded-3xl px-6 py-4 text-sm text-amber-100">
+          Abriendo tu bóveda Gringotts…
         </div>
       </div>
     );
@@ -932,7 +932,7 @@ export function QuincenaApp() {
               onClick={() =>
                 exportTransactionsToCSV(
                   filteredTransactions,
-                  `quincenaflow-${txFilterQ === "current" ? currentQ.key : txFilterQ}.csv`
+                  `gringotts-${txFilterQ === "current" ? currentQ.key : txFilterQ}.csv`
                 )
               }
               disabled={filteredTransactions.length === 0}
@@ -1112,7 +1112,7 @@ export function QuincenaApp() {
               </button>
             </form>
             <p className="mt-2 text-[11px] text-slate-400">
-              QuincenaFlow divide automáticamente tu monto mensual entre 2 para sugerirte cuánto guardar cada quincena.
+              Gringotts divide automáticamente tu monto mensual entre 2 para sugerirte cuánto guardar cada quincena.
             </p>
           </section>
         </div>

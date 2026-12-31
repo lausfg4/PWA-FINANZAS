@@ -1,4 +1,4 @@
-# QuincenaFlow · PWA de Finanzas Personales
+# Gringotts · Tu Bóveda Quincenal
 
 PWA instalable (móvil y escritorio) para controlar tu dinero por **quincena (15 y 30 de cada mes)** en **USD ($)**, con apartados fijos (alquiler, suscripciones), gastos variables por categoría, metas de ahorro (ej. armar tu PC), exportación **CSV**, sincronización en la nube con **Supabase** (correo y contraseña) y **FinBot**, un botsito animado que reacciona a cada movimiento.
 

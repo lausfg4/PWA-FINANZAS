@@ -1,11 +1,11 @@
 {
-  "name": "QuincenaFlow · Finanzas Personales",
-  "short_name": "QuincenaFlow",
-  "description": "Maneja tus quincenas, apartados fijos, gastos variables y metas de ahorro con estilo Liquid Glass.",
+  "name": "Gringotts · Tu Bóveda Quincenal",
+  "short_name": "Gringotts",
+  "description": "Tu bóveda personal para manejar quincenas, apartados fijos, gastos variables y metas de ahorro.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#090d16",
-  "theme_color": "#0ea5e9",
+  "theme_color": "#1e1b4b",
   "orientation": "portrait-primary",
   "lang": "es",
   "icons": [

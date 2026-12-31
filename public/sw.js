@@ -1,4 +1,4 @@
-const CACHE_NAME = "quincenaflow-v1";
+const CACHE_NAME = "gringotts-v2";
 const CORE_ASSETS = ["/", "/manifest.json", "/icons/icon-192.svg", "/icons/icon-512.svg"];
 
 self.addEventListener("install", (event) => {

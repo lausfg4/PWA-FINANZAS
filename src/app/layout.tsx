@@ -2,14 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "QuincenaFlow · Finanzas Personales",
+  title: "Gringotts · Tu Bóveda Quincenal",
   description:
-    "Controla tus quincenas (15 y 30), apartados fijos, gastos variables y metas de ahorro con estilo Liquid Glass.",
+    "Tu bóveda personal para controlar quincenas (15 y 30), apartados fijos, gastos variables y metas de ahorro.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "QuincenaFlow",
+    title: "Gringotts",
   },
   icons: {
     icon: "/icons/icon-192.svg",

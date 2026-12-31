@@ -12,6 +12,7 @@ import {
   HardDrive,
 } from "lucide-react";
 import { GlassSurface } from "@/components/GlassSurface";
+import { GringottsLogo } from "@/components/GringottsLogo";
 import { NavTab } from "@/types/finance";
 
 interface AppShellProps {
@@ -48,12 +49,10 @@ export function AppShell({
         <div className="space-y-6">
           <div className="px-2">
             <div className="flex items-center gap-2.5">
-              <div className="liquid-glass-prominent flex h-10 w-10 items-center justify-center rounded-2xl text-sm font-bold">
-                QF
-              </div>
+              <GringottsLogo className="h-10 w-10" />
               <div>
-                <p className="text-base font-semibold tracking-tight text-white">QuincenaFlow</p>
-                <p className="text-[11px] text-slate-400">Ciclo 15 y 30 · USD</p>
+                <p className="text-base font-semibold tracking-tight text-amber-100">Gringotts</p>
+                <p className="text-[11px] text-slate-400">Bóveda 15 y 30 · USD</p>
               </div>
             </div>
           </div>
@@ -113,11 +112,9 @@ export function AppShell({
         {/* Top Liquid Glass Toolbar */}
         <header className="mb-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="liquid-glass-prominent flex h-9 w-9 items-center justify-center rounded-xl text-xs font-bold">
-              QF
-            </div>
+            <GringottsLogo className="h-9 w-9" />
             <div>
-              <p className="text-sm font-semibold text-white">QuincenaFlow</p>
+              <p className="text-sm font-semibold text-amber-100">Gringotts</p>
               <p className="text-[11px] text-slate-400">{quincenaLabel}</p>
             </div>
           </div>

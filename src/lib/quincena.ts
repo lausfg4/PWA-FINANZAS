@@ -120,7 +120,7 @@ export function todayISO(): string {
 
 export function exportTransactionsToCSV(
   transactions: FinanceTransaction[],
-  filename = "movimientos-quincenaflow.csv"
+  filename = "movimientos-gringotts.csv"
 ) {
   const typeLabel: Record<FinanceTransaction["type"], string> = {
     income: "Ingreso",

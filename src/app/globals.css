@@ -140,10 +140,47 @@ body {
 /* FinBot animations */
 @keyframes bot-float {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(-1.8deg);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-9px) rotate(1.8deg);
+  }
+}
+
+@keyframes bot-orbit {
+  0% {
+    transform: rotate(0deg) translateX(46px) rotate(0deg) scale(0.8);
+    opacity: 0.45;
+  }
+  50% {
+    transform: rotate(180deg) translateX(46px) rotate(-180deg) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) translateX(46px) rotate(-360deg) scale(0.8);
+    opacity: 0.45;
+  }
+}
+
+@keyframes bot-ring-pulse {
+  0%, 100% {
+    transform: scale(0.88);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes bot-twinkle {
+  0%, 100% {
+    transform: scale(0.5);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
   }
 }
 
@@ -235,7 +272,23 @@ body {
 }
 
 .animate-bot-float {
-  animation: bot-float 3.4s ease-in-out infinite;
+  animation: bot-float 3.2s ease-in-out infinite;
+}
+
+.animate-bot-orbit {
+  animation: bot-orbit 5.2s linear infinite;
+}
+
+.animate-bot-orbit-slow {
+  animation: bot-orbit 7.5s linear infinite reverse;
+}
+
+.animate-bot-ring {
+  animation: bot-ring-pulse 3.2s ease-in-out infinite;
+}
+
+.animate-bot-twinkle {
+  animation: bot-twinkle 2.1s ease-in-out infinite;
 }
 
 .animate-bot-bounce {
@@ -280,6 +333,10 @@ body {
 /* Accessibility: Reduced motion fallback */
 @media (prefers-reduced-motion: reduce) {
   .animate-bot-float,
+  .animate-bot-orbit,
+  .animate-bot-orbit-slow,
+  .animate-bot-ring,
+  .animate-bot-twinkle,
   .animate-bot-bounce,
   .animate-bot-wiggle,
   .animate-bot-coin,

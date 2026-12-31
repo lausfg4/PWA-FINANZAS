@@ -91,6 +91,8 @@ function getSafeTargetPos(selector?: string): { x: number; y: number } {
 
 export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
   const [pos, setPos] = useState<{ x: number; y: number }>({ x: -160, y: 120 });
+  const [facingTilt, setFacingTilt] = useState(0);
+  const prevXRef = useRef<number>(0);
   const [viewport, setViewport] = useState<{ w: number; h: number }>({ w: 1024, h: 768 });
   const [ready, setReady] = useState(false);
   const [bubbleOpen, setBubbleOpen] = useState(false);
@@ -106,11 +108,23 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
     hideTimerRef.current = setTimeout(() => setBubbleOpen(false), ms);
   }, []);
 
+  const moveTo = useCallback((next: { x: number; y: number }) => {
+    const dx = next.x - prevXRef.current;
+    prevXRef.current = next.x;
+    if (Math.abs(dx) > 12) {
+      setFacingTilt(dx > 0 ? 11 : -11);
+      setTimeout(() => setFacingTilt(0), 1200);
+    }
+    setPos(next);
+  }, []);
+
   useEffect(() => {
     const syncViewport = () =>
       setViewport({ w: window.innerWidth, h: window.innerHeight });
     syncViewport();
-    setPos(getSafeTargetPos("kpi"));
+    const start = getSafeTargetPos("kpi");
+    prevXRef.current = start.x;
+    setPos(start);
     setReady(true);
     window.addEventListener("resize", syncViewport);
     return () => {
@@ -127,19 +141,19 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
         ? "fijos"
         : meta.target;
 
-    setPos(getSafeTargetPos(target));
+    moveTo(getSafeTargetPos(target));
     setBubbleText(activity.message);
     setBubbleOpen(true);
     scheduleHideBubble(5200);
-  }, [activity.timestamp, activity.message, activity.badge, meta.target, ready, scheduleHideBubble]);
+  }, [activity.timestamp, activity.message, activity.badge, meta.target, ready, scheduleHideBubble, moveTo]);
 
   useEffect(() => {
     if (!ready || bubbleOpen) return;
     const interval = setInterval(() => {
-      setPos(getSafeTargetPos());
-    }, 9500);
+      moveTo(getSafeTargetPos());
+    }, 6800);
     return () => clearInterval(interval);
-  }, [ready, bubbleOpen]);
+  }, [ready, bubbleOpen, moveTo]);
 
   useEffect(() => {
     if (!ready) return;
@@ -234,9 +248,40 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
         >
           {/* Dynamic mood glow behind the bot */}
           <div
-            className="absolute inset-3 rounded-full blur-2xl transition-colors duration-500"
+            className="animate-bot-ring absolute inset-3 rounded-full blur-2xl transition-colors duration-500"
             style={{ background: meta.glow }}
           />
+
+          {/* Pulsing holographic hover ring underneath */}
+          <div
+            className="animate-bot-ring pointer-events-none absolute bottom-1 left-1/2 h-4 w-16 -translate-x-1/2 rounded-full border border-sky-300/65 bg-sky-400/20 blur-[1px]"
+            aria-hidden="true"
+          />
+
+          {/* Orbiting magical particles */}
+          <div
+            className="animate-bot-orbit pointer-events-none absolute left-1/2 top-1/2 z-20 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-300 shadow-[0_0_10px_#38bdf8]"
+            aria-hidden="true"
+          />
+          <div
+            className="animate-bot-orbit-slow pointer-events-none absolute left-1/2 top-1/2 z-20 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-300 shadow-[0_0_10px_#fde047]"
+            aria-hidden="true"
+          />
+
+          {/* Twinkling magic sparks near wand and chart */}
+          <span
+            className="animate-bot-twinkle pointer-events-none absolute left-1 top-6 z-20 text-[11px] text-sky-200 drop-shadow-[0_0_6px_#38bdf8]"
+            aria-hidden="true"
+          >
+            ✦
+          </span>
+          <span
+            className="animate-bot-twinkle pointer-events-none absolute right-2 top-3 z-20 text-[10px] text-amber-300 drop-shadow-[0_0_6px_#fde047]"
+            style={{ animationDelay: "0.7s" }}
+            aria-hidden="true"
+          >
+            ✦
+          </span>
 
           {showMagic && (
             <div
@@ -247,14 +292,19 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
             </div>
           )}
 
-          <img
-            src="/images/finbot.png?v=2"
-            alt={botName}
-            draggable={false}
-            className={`relative z-10 h-full w-full object-contain drop-shadow-[0_12px_22px_rgba(2,6,23,0.72)] ${
-              tapPulse > 0 ? "animate-bot-bounce" : meta.anim
-            }`}
-          />
+          <div
+            className="h-full w-full transition-transform duration-700 ease-out"
+            style={{ transform: `rotate(${facingTilt}deg)` }}
+          >
+            <img
+              src="/images/finbot.png?v=2"
+              alt={botName}
+              draggable={false}
+              className={`relative z-10 h-full w-full object-contain drop-shadow-[0_12px_22px_rgba(2,6,23,0.72)] ${
+                tapPulse > 0 ? "animate-bot-bounce" : meta.anim
+              }`}
+            />
+          </div>
         </button>
       </div>
     </>

@@ -1400,8 +1400,10 @@ export function QuincenaApp() {
       )}
       {showAuthModal && (
         <AuthSheet
+          userEmail={userEmail}
           onClose={() => setShowAuthModal(false)}
           onAuthenticated={handleAuthenticated}
+          onSignOut={handleSignOut}
         />
       )}
     </AppShell>

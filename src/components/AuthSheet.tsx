@@ -1,16 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, Lock, Cloud, Loader2 } from "lucide-react";
+import { Mail, Lock, Cloud, Loader2, CheckCircle2, LogOut } from "lucide-react";
 import { ModalShell } from "@/components/ActionModals";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 interface AuthSheetProps {
+  userEmail?: string | null;
   onClose: () => void;
   onAuthenticated: (email: string, userId: string) => void;
+  onSignOut?: () => void;
 }
 
-export function AuthSheet({ onClose, onAuthenticated }: AuthSheetProps) {
+export function AuthSheet({
+  userEmail,
+  onClose,
+  onAuthenticated,
+  onSignOut,
+}: AuthSheetProps) {
   const configured = isSupabaseConfigured();
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
@@ -58,11 +65,46 @@ export function AuthSheet({ onClose, onAuthenticated }: AuthSheetProps) {
 
   return (
     <ModalShell
-      title={isSignUp ? "Crear cuenta en la nube" : "Iniciar sesión"}
-      subtitle="Sincroniza tus quincenas, apartados y metas entre celular y PC."
+      title={
+        userEmail
+          ? "Sesión activa en la nube"
+          : isSignUp
+            ? "Crear cuenta en la nube"
+            : "Iniciar sesión"
+      }
+      subtitle={
+        userEmail
+          ? "Tus quincenas se sincronizan automáticamente entre celular y PC."
+          : "Sincroniza tus quincenas, apartados y metas entre celular y PC."
+      }
       onClose={onClose}
     >
-      {!configured ? (
+      {userEmail ? (
+        <div className="space-y-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+            <div className="min-w-0 text-xs">
+              <p className="font-semibold text-emerald-200">Conectado a Supabase</p>
+              <p className="mt-1 truncate text-sm font-medium text-white">{userEmail}</p>
+              <p className="mt-1 text-emerald-100/75">
+                Todos tus movimientos, fijos y metas se guardan en tu cuenta.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              onSignOut?.();
+              onClose();
+            }}
+            className="liquid-glass glass-interactive flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-400/30 py-3 text-sm font-semibold text-rose-200 hover:bg-rose-500/15"
+          >
+            <LogOut className="h-4 w-4" />
+            Cerrar sesión
+          </button>
+        </div>
+      ) : !configured ? (
         <div className="space-y-3 rounded-2xl border border-sky-400/25 bg-sky-500/10 p-4 text-xs leading-relaxed text-sky-100">
           <div className="flex items-center gap-2 font-semibold text-sky-200">
             <Cloud className="h-4 w-4" />

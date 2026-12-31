@@ -62,7 +62,6 @@ body {
   border: 1px solid var(--glass-border);
   border-top-color: var(--glass-border-top);
   box-shadow: var(--glass-shadow);
-  position: relative;
 }
 
 .liquid-glass-prominent {

@@ -134,12 +134,12 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
   }, [activity.timestamp, activity.message, activity.badge, meta.target, ready, scheduleHideBubble]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || bubbleOpen) return;
     const interval = setInterval(() => {
       setPos(getSafeTargetPos());
     }, 9500);
     return () => clearInterval(interval);
-  }, [ready]);
+  }, [ready, bubbleOpen]);
 
   useEffect(() => {
     if (!ready) return;
@@ -171,8 +171,7 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
     }
 
     setBubbleOpen(true);
-    scheduleHideBubble(5200);
-    setTimeout(() => setPos(getSafeTargetPos()), 900);
+    scheduleHideBubble(6000);
   };
 
   if (!ready) return null;
@@ -249,7 +248,6 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
           )}
 
           <img
-            key={`${activity.mood}-${activity.timestamp}-${tapPulse}`}
             src="/images/finbot.png"
             alt={botName}
             draggable={false}

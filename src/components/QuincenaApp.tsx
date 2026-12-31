@@ -47,11 +47,16 @@ import { createStarterState } from "@/lib/defaultData";
 import { loadCloudState, loadLocalState, saveLocalState } from "@/lib/storage";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-function makeId(prefix: string): string {
+function makeId(): string {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return `${prefix}-${crypto.randomUUID()}`;
+    return crypto.randomUUID();
   }
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  // Fallback RFC-4122 UUID v4 válido para PostgreSQL
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 
 export function QuincenaApp() {
@@ -231,6 +236,17 @@ export function QuincenaApp() {
     setBotActivity({ mood, message, badge, timestamp: Date.now() });
   };
 
+  const handleCloudError = (err: { message?: string } | null | undefined, action: string) => {
+    if (!err) return false;
+    console.error(`Error guardando en Supabase (${action}):`, err);
+    pushBot(
+      "caution",
+      `No se pudo guardar en la nube (${action}): ${err.message || "error desconocido"}.`,
+      "Error nube"
+    );
+    return true;
+  };
+
   // Actions
   const handleAddExpense = async (payload: {
     amount: number;
@@ -240,7 +256,7 @@ export function QuincenaApp() {
   }) => {
     const qKey = getQuincenaFromDate(new Date(`${payload.date}T12:00:00`)).key;
     const tx: FinanceTransaction = {
-      id: makeId("tx"),
+      id: makeId(),
       type: "expense",
       amount: payload.amount,
       category: payload.category,
@@ -269,7 +285,7 @@ export function QuincenaApp() {
 
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("transactions").insert({
+      const res = await supabase?.from("transactions").insert({
         id: tx.id,
         user_id: userId,
         type: tx.type,
@@ -279,6 +295,7 @@ export function QuincenaApp() {
         date: tx.date,
         quincena_key: tx.quincenaKey,
       });
+      handleCloudError(res?.error, "gasto");
     }
   };
 
@@ -291,7 +308,7 @@ export function QuincenaApp() {
     const qKey = getQuincenaFromDate(new Date(`${payload.date}T12:00:00`)).key;
     const newTxs: FinanceTransaction[] = [
       {
-        id: makeId("tx"),
+        id: makeId(),
         type: "income",
         amount: payload.amount,
         category: "Ingresos",
@@ -309,7 +326,7 @@ export function QuincenaApp() {
       updatedFixed = state.fixedExpenses.map((f) => {
         totalReserved += f.perQuincena;
         newTxs.push({
-          id: makeId("tx"),
+          id: makeId(),
           type: "fixed_reserve",
           amount: f.perQuincena,
           category: f.category,
@@ -340,7 +357,7 @@ export function QuincenaApp() {
     if (userId) {
       const supabase = getSupabaseBrowserClient();
       if (supabase) {
-        await supabase.from("transactions").insert(
+        const txRes = await supabase.from("transactions").insert(
           newTxs.map((t) => ({
             id: t.id,
             user_id: userId,
@@ -353,12 +370,14 @@ export function QuincenaApp() {
             fixed_id: t.fixedId || null,
           }))
         );
+        handleCloudError(txRes.error, "ingreso");
         for (const f of updatedFixed) {
-          await supabase
+          const fRes = await supabase
             .from("fixed_expenses")
             .update({ reserved: f.reserved })
             .eq("id", f.id)
             .eq("user_id", userId);
+          handleCloudError(fRes.error, "apartado");
         }
       }
     }
@@ -372,13 +391,14 @@ export function QuincenaApp() {
     pushBot("idle", `Eliminé "${tx.description}" (${formatUSD(tx.amount)}).`, "Actualizado");
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("transactions").delete().eq("id", tx.id).eq("user_id", userId);
+      const res = await supabase?.from("transactions").delete().eq("id", tx.id).eq("user_id", userId);
+      handleCloudError(res?.error, "eliminar movimiento");
     }
   };
 
   const handleReserveSingleFixed = async (fixed: FixedExpense) => {
     const tx: FinanceTransaction = {
-      id: makeId("tx"),
+      id: makeId(),
       type: "fixed_reserve",
       amount: fixed.perQuincena,
       category: fixed.category,
@@ -404,8 +424,9 @@ export function QuincenaApp() {
 
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("fixed_expenses").update({ reserved: nextReserved }).eq("id", fixed.id).eq("user_id", userId);
-      await supabase?.from("transactions").insert({
+      const fRes = await supabase?.from("fixed_expenses").update({ reserved: nextReserved }).eq("id", fixed.id).eq("user_id", userId);
+      handleCloudError(fRes?.error, "apartar fijo");
+      const tRes = await supabase?.from("transactions").insert({
         id: tx.id,
         user_id: userId,
         type: tx.type,
@@ -416,6 +437,7 @@ export function QuincenaApp() {
         quincena_key: tx.quincenaKey,
         fixed_id: fixed.id,
       });
+      handleCloudError(tRes?.error, "movimiento de apartado");
     }
   };
 
@@ -452,7 +474,7 @@ export function QuincenaApp() {
     const monthly = Number(newFixedMonthly);
     if (!newFixedName.trim() || !monthly || monthly <= 0) return;
     const item: FixedExpense = {
-      id: makeId("fixed"),
+      id: makeId(),
       name: newFixedName.trim(),
       monthlyAmount: monthly,
       perQuincena: Number((monthly / 2).toFixed(2)),
@@ -471,7 +493,7 @@ export function QuincenaApp() {
     );
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("fixed_expenses").insert({
+      const res = await supabase?.from("fixed_expenses").insert({
         id: item.id,
         user_id: userId,
         name: item.name,
@@ -482,6 +504,7 @@ export function QuincenaApp() {
         category: item.category,
         is_paid_this_month: false,
       });
+      handleCloudError(res?.error, "gasto fijo");
     }
   };
 
@@ -499,7 +522,7 @@ export function QuincenaApp() {
   const handleContributeGoal = async (goal: SavingsGoal, rawAmount: number) => {
     if (!rawAmount || rawAmount <= 0) return;
     const tx: FinanceTransaction = {
-      id: makeId("tx"),
+      id: makeId(),
       type: "goal_contribution",
       amount: rawAmount,
       category: "Metas",
@@ -530,8 +553,9 @@ export function QuincenaApp() {
 
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("goals").update({ saved_amount: nextSaved }).eq("id", goal.id).eq("user_id", userId);
-      await supabase?.from("transactions").insert({
+      const gRes = await supabase?.from("goals").update({ saved_amount: nextSaved }).eq("id", goal.id).eq("user_id", userId);
+      handleCloudError(gRes?.error, "abono a meta");
+      const tRes = await supabase?.from("transactions").insert({
         id: tx.id,
         user_id: userId,
         type: tx.type,
@@ -542,6 +566,7 @@ export function QuincenaApp() {
         quincena_key: tx.quincenaKey,
         goal_id: goal.id,
       });
+      handleCloudError(tRes?.error, "movimiento de meta");
     }
   };
 
@@ -551,7 +576,7 @@ export function QuincenaApp() {
     if (!newGoalName.trim() || !target || target <= 0) return;
     const palette = ["#0ea5e9", "#8b5cf6", "#10b981", "#ec4899", "#f59e0b"];
     const goal: SavingsGoal = {
-      id: makeId("goal"),
+      id: makeId(),
       name: newGoalName.trim(),
       targetAmount: target,
       savedAmount: 0,
@@ -564,7 +589,7 @@ export function QuincenaApp() {
     pushBot("saving", `¡Nueva meta creada: "${goal.name}" por ${formatUSD(goal.targetAmount)}!`, "Meta nueva");
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("goals").insert({
+      const res = await supabase?.from("goals").insert({
         id: goal.id,
         user_id: userId,
         name: goal.name,
@@ -573,6 +598,7 @@ export function QuincenaApp() {
         accent: goal.accent,
         icon: goal.icon,
       });
+      handleCloudError(res?.error, "nueva meta");
     }
   };
 
@@ -580,7 +606,8 @@ export function QuincenaApp() {
     setState((prev) => ({ ...prev, goals: prev.goals.filter((g) => g.id !== id) }));
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("goals").delete().eq("id", id).eq("user_id", userId);
+      const res = await supabase?.from("goals").delete().eq("id", id).eq("user_id", userId);
+      handleCloudError(res?.error, "eliminar meta");
     }
   };
 
@@ -634,7 +661,7 @@ export function QuincenaApp() {
     setState((prev) => ({ ...prev, settings: next }));
     if (userId) {
       const supabase = getSupabaseBrowserClient();
-      await supabase?.from("user_settings").upsert({
+      const res = await supabase?.from("user_settings").upsert({
         user_id: userId,
         default_income: next.defaultIncome,
         safety_cushion: next.safetyCushion,
@@ -643,6 +670,7 @@ export function QuincenaApp() {
         rollover_balance: next.rolloverBalance,
         bot_name: next.botName,
       });
+      handleCloudError(res?.error, "ajustes");
     }
   };
 

@@ -55,7 +55,7 @@ interface AddExpenseModalProps {
 
 export function AddExpenseModal({ onClose, onSubmit }: AddExpenseModalProps) {
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState<string>("Comida");
+  const [category, setCategory] = useState<string>("Súper");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(todayISO());
 
@@ -105,7 +105,7 @@ export function AddExpenseModal({ onClose, onSubmit }: AddExpenseModalProps) {
           <label className="mb-1.5 block text-xs font-medium text-slate-300">
             Categoría
           </label>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto pr-1">
             {EXPENSE_CATEGORIES.map((cat) => {
               const active = category === cat;
               return (

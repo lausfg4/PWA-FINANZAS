@@ -101,7 +101,7 @@ export function createStarterState(): FinanceState {
         id: "tx-exp-1",
         type: "expense",
         amount: 42,
-        category: "Comida",
+        category: "Súper",
         description: "Súper y compras de la semana",
         date: today,
         quincenaKey: currentQ.key,

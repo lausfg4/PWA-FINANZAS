@@ -684,8 +684,11 @@ export function QuincenaApp() {
       {/* ===================== INICIO ===================== */}
       {activeTab === "inicio" && (
         <div className="space-y-5">
-          {/* Hero KPI: Disponible de la quincena + FinBot */}
-          <section className="data-surface relative overflow-hidden rounded-3xl p-5 sm:p-6">
+          {/* Hero KPI: Disponible de la quincena */}
+          <section
+            data-bot-target="kpi"
+            className="data-surface relative overflow-hidden rounded-3xl p-5 sm:p-6"
+          >
             <div
               className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-sky-500/20 blur-3xl"
               aria-hidden="true"
@@ -747,22 +750,6 @@ export function QuincenaApp() {
                 </button>
               </GlassSurface>
             </div>
-
-            {/* FinBot divider & interactive moving track */}
-            <div className="mt-5 border-t border-white/10 pt-4">
-              <FinBot
-                activity={botActivity}
-                botName={state.settings.botName}
-                stats={{
-                  available: summary.available,
-                  safetyCushion: state.settings.safetyCushion,
-                  safeToSave: summary.safeToSave,
-                  daysLeft: currentQ.daysLeft,
-                  fixedPerQuincena: summary.fixedPerQuincenaTotal,
-                  primaryGoalName: state.goals[0]?.name,
-                }}
-              />
-            </div>
           </section>
 
           {/* Compact KPI Row (Tremor style) */}
@@ -801,7 +788,7 @@ export function QuincenaApp() {
 
           {/* Chart + Fixed & Goals preview */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_1fr]">
-            <section className="data-surface rounded-3xl p-5">
+            <section data-bot-target="chart" className="data-surface rounded-3xl p-5">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-semibold text-white">¿En qué se divide tu gasto?</h2>
@@ -822,7 +809,7 @@ export function QuincenaApp() {
 
             <div className="space-y-5">
               {/* Apartados fijos preview */}
-              <section className="data-surface rounded-3xl p-5">
+              <section data-bot-target="fijos" className="data-surface rounded-3xl p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-white">Apartados fijos</h2>
                   <button
@@ -864,7 +851,7 @@ export function QuincenaApp() {
               </section>
 
               {/* Metas preview */}
-              <section className="data-surface rounded-3xl p-5">
+              <section data-bot-target="metas" className="data-surface rounded-3xl p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-white">Tus metas</h2>
                   <button
@@ -1343,6 +1330,20 @@ export function QuincenaApp() {
           </section>
         </div>
       )}
+
+      {/* Free-roaming FinBot across the entire screen */}
+      <FinBot
+        activity={botActivity}
+        botName={state.settings.botName}
+        stats={{
+          available: summary.available,
+          safetyCushion: state.settings.safetyCushion,
+          safeToSave: summary.safeToSave,
+          daysLeft: currentQ.daysLeft,
+          fixedPerQuincena: summary.fixedPerQuincenaTotal,
+          primaryGoalName: state.goals[0]?.name,
+        }}
+      />
 
       {/* Modals */}
       {showExpenseModal && (

@@ -117,9 +117,17 @@ export function QuincenaApp() {
           if (data.session?.user && active) {
             setUserId(data.session.user.id);
             setUserEmail(data.session.user.email || null);
-            const cloud = await loadCloudState(data.session.user.id);
+            const { state: cloud, error: cloudErr } = await loadCloudState(data.session.user.id);
             if (active) {
               setState(cloud);
+              if (cloudErr) {
+                setBotActivity({
+                  mood: "caution",
+                  message: `Error al cargar la nube: ${cloudErr}`,
+                  badge: "Error nube",
+                  timestamp: Date.now(),
+                });
+              }
               setHydrated(true);
               return;
             }
@@ -677,9 +685,13 @@ export function QuincenaApp() {
   const handleAuthenticated = async (email: string, uid: string) => {
     setUserEmail(email);
     setUserId(uid);
-    const cloud = await loadCloudState(uid);
+    const { state: cloud, error: cloudErr } = await loadCloudState(uid);
     setState(cloud);
-    pushBot("celebrate", `¡Conectado a la nube como ${email}!`, "Sincronizado");
+    if (cloudErr) {
+      pushBot("caution", `Error al conectar tus datos: ${cloudErr}`, "Error nube");
+    } else {
+      pushBot("celebrate", `¡Conectado a la nube como ${email}!`, "Sincronizado");
+    }
   };
 
   const handleSignOut = async () => {

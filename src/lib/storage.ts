@@ -28,9 +28,11 @@ export function saveLocalState(state: FinanceState): void {
   }
 }
 
-export async function loadCloudState(userId: string): Promise<FinanceState> {
+export async function loadCloudState(
+  userId: string
+): Promise<{ state: FinanceState; error?: string }> {
   const supabase = getSupabaseBrowserClient();
-  if (!supabase) return loadLocalState();
+  if (!supabase) return { state: loadLocalState() };
 
   const [settingsRes, fixedRes, goalsRes, txRes] = await Promise.all([
     supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle(),
@@ -39,25 +41,39 @@ export async function loadCloudState(userId: string): Promise<FinanceState> {
     supabase.from("transactions").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
   ]);
 
+  const firstErr = settingsRes.error || fixedRes.error || goalsRes.error || txRes.error;
+  if (firstErr) {
+    console.error("Error leyendo Supabase:", firstErr);
+  }
+
   const starter = createStarterState();
 
   // If user is brand new in Supabase, seed their initial configuration cleanly
   if (!settingsRes.data && (!fixedRes.data || fixedRes.data.length === 0) && (!txRes.data || txRes.data.length === 0)) {
     const s = starter.settings;
-    await supabase.from("user_settings").upsert({
-      user_id: userId,
-      default_income: s.defaultIncome,
-      safety_cushion: s.safetyCushion,
-      pay_days: s.payDays,
-      currency: s.currency,
-      rollover_balance: s.rolloverBalance,
-      bot_name: s.botName,
-    });
+    const upsertRes = await supabase.from("user_settings").upsert(
+      {
+        user_id: userId,
+        default_income: s.defaultIncome,
+        safety_cushion: s.safetyCushion,
+        pay_days: s.payDays,
+        currency: s.currency,
+        rollover_balance: s.rolloverBalance,
+        bot_name: s.botName,
+      },
+      { onConflict: "user_id" }
+    );
+    if (upsertRes.error) {
+      console.error("Error creando user_settings en Supabase:", upsertRes.error);
+    }
     return {
-      settings: s,
-      fixedExpenses: [],
-      goals: [],
-      transactions: [],
+      state: {
+        settings: s,
+        fixedExpenses: [],
+        goals: [],
+        transactions: [],
+      },
+      error: (upsertRes.error || firstErr)?.message,
     };
   }
 
@@ -105,5 +121,5 @@ export async function loadCloudState(userId: string): Promise<FinanceState> {
     createdAt: row.created_at,
   }));
 
-  return { settings, fixedExpenses, goals, transactions };
+  return { state: { settings, fixedExpenses, goals, transactions }, error: firstErr?.message };
 }

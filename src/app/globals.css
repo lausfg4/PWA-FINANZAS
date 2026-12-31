@@ -1,0 +1,262 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #070b14;
+  --bg-elevated: rgba(17, 25, 42, 0.88);
+  --bg-card: rgba(15, 23, 42, 0.72);
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #818cf8;
+
+  /* Liquid Glass tokens (navigation / controls layer only) */
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-border-top: rgba(255, 255, 255, 0.38);
+  --glass-shadow:
+    0 12px 32px -12px rgba(2, 6, 23, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+  --glass-prominent-bg: linear-gradient(
+    135deg,
+    rgba(14, 165, 233, 0.88) 0%,
+    rgba(99, 102, 241, 0.86) 100%
+  );
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Soft ambient light mesh so Liquid Glass refracts cleanly */
+.ambient-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 45% at 14% 12%, rgba(14, 165, 233, 0.24), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 86% 18%, rgba(99, 102, 241, 0.2), transparent 68%),
+    radial-gradient(ellipse 50% 40% at 52% 92%, rgba(16, 185, 129, 0.14), transparent 65%),
+    #070b14;
+}
+
+/* Liquid Glass material — exclusively for navigation, floating controls, modals, interactive chips */
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: var(--glass-shadow);
+  position: relative;
+}
+
+.liquid-glass-prominent {
+  background: var(--glass-prominent-bg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 12px 28px -10px rgba(14, 165, 233, 0.58),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+/* Grouped container for adjacent glass controls (mirrors GlassEffectContainer) */
+.glass-container {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px;
+  gap: 4px;
+  border-radius: 9999px;
+}
+
+/* Interactive glass feedback (scale + specular sheen) */
+.glass-interactive {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.glass-interactive:hover {
+  transform: translateY(-1px);
+  border-top-color: rgba(255, 255, 255, 0.52);
+}
+
+.glass-interactive:active {
+  transform: scale(0.97);
+}
+
+/* Specular pointer-follow highlight inspired by Konsta UI Glass */
+.glass-highlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-highlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.22),
+    transparent 65%
+  );
+}
+
+.glass-highlight:hover::before {
+  opacity: 1;
+}
+
+/* Crisp data surface (NOT glass — keeps financial numbers readable) */
+.data-surface {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 24px -16px rgba(2, 6, 23, 0.8);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* FinBot animations */
+@keyframes bot-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes bot-bounce {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  35% {
+    transform: translateY(-11px) scale(1.04, 0.96);
+  }
+  65% {
+    transform: translateY(-2px) scale(0.98, 1.02);
+  }
+}
+
+@keyframes bot-wiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes bot-coin-pop {
+  0% {
+    transform: translateY(10px) scale(0.6);
+    opacity: 0;
+  }
+  35% {
+    transform: translateY(-8px) scale(1.1);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-20px) scale(0.95);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-30px) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes bot-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(20px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-bot-float {
+  animation: bot-float 3.4s ease-in-out infinite;
+}
+
+.animate-bot-bounce {
+  animation: bot-bounce 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.animate-bot-wiggle {
+  animation: bot-wiggle 0.65s ease-in-out 2;
+}
+
+.animate-bot-coin {
+  animation: bot-coin-pop 1.15s ease-out forwards;
+}
+
+.animate-bot-blink {
+  transform-origin: center;
+  animation: bot-blink 4.5s infinite;
+}
+
+.animate-sheet-up {
+  animation: sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Accessibility: Reduced transparency fallback */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: rgba(148, 163, 184, 0.35);
+  }
+}
+
+/* Accessibility: Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .animate-bot-float,
+  .animate-bot-bounce,
+  .animate-bot-wiggle,
+  .animate-bot-coin,
+  .animate-bot-blink,
+  .animate-sheet-up {
+    animation: none !important;
+  }
+  .glass-interactive {
+    transition: none;
+  }
+}

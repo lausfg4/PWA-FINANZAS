@@ -248,7 +248,7 @@ export function FinBot({ activity, botName = "FinBot", stats }: FinBotProps) {
           )}
 
           <img
-            src="/images/finbot.png"
+            src="/images/finbot.png?v=2"
             alt={botName}
             draggable={false}
             className={`relative z-10 h-full w-full object-contain drop-shadow-[0_12px_22px_rgba(2,6,23,0.72)] ${

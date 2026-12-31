@@ -62,6 +62,13 @@ create index if not exists idx_fixed_user
 create index if not exists idx_goals_user
   on public.goals(user_id);
 
+-- Permisos explicitos para usuarios autenticados (necesario en Postgres / Supabase)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.user_settings to authenticated;
+grant select, insert, update, delete on table public.fixed_expenses to authenticated;
+grant select, insert, update, delete on table public.goals to authenticated;
+grant select, insert, update, delete on table public.transactions to authenticated;
+
 -- Seguridad Row Level Security (RLS): cada usuario solo ve y edita lo suyo
 alter table public.user_settings enable row level security;
 alter table public.fixed_expenses enable row level security;
